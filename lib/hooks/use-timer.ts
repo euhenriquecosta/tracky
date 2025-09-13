@@ -16,7 +16,7 @@ export const useTimer = (
   }
 ): UseTimerReturn => {
   const [timerState, setTimerState] = useState<TimerState>(initialState);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startTimer = useCallback((projectId: string) => {
     const startTime = new Date().toISOString();
