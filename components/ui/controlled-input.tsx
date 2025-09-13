@@ -38,19 +38,26 @@ export function ControlledInput<
       control={control}
       name={name}
       render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-        <View className={`mb-4 ${className}`} style={containerStyle}>
+        <View style={[{ marginBottom: 16 }, containerStyle]}>
           {label && (
-            <Text className="text-base font-semibold text-gray-900 mb-2">
+            <Text style={{ fontSize: 16, fontWeight: '600', color: '#111827', marginBottom: 8 }}>
               {label}
             </Text>
           )}
           <TextInput
-            className={[
-              'border border-gray-200 rounded-lg px-4 py-3 text-base bg-white text-gray-900',
-              error && 'border-danger-500',
-              inputClassName,
-            ].join(' ')}
-            style={style}
+            style={[
+              {
+                borderWidth: 1,
+                borderColor: error ? '#ef4444' : '#d1d5db',
+                borderRadius: 8,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+                fontSize: 16,
+                backgroundColor: '#ffffff',
+                color: '#111827',
+              },
+              style
+            ]}
             placeholderTextColor="#9ca3af"
             value={value}
             onChangeText={onChange}
@@ -58,7 +65,7 @@ export function ControlledInput<
             {...props}
           />
           {error && (
-            <Text className="text-sm text-danger-500 mt-1">
+            <Text style={{ fontSize: 14, color: '#ef4444', marginTop: 4 }}>
               {error.message}
             </Text>
           )}

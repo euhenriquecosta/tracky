@@ -20,17 +20,24 @@ export const Card: React.FC<CardProps> = ({
   shadow = true,
   className = '',
 }) => {
-  const cardClasses = [
-    'bg-white rounded-xl p-4 my-1.5',
-    shadow && 'shadow-sm',
-    className,
-  ].join(' ');
+  const defaultCardStyle = {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    marginVertical: 6,
+    ...(shadow && {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3.84,
+      elevation: 5,
+    }),
+  };
 
   if (onPress) {
     return (
       <TouchableOpacity
-        className={cardClasses}
-        style={style}
+        style={[defaultCardStyle, style]}
         onPress={onPress}
         activeOpacity={0.7}
       >
@@ -40,7 +47,7 @@ export const Card: React.FC<CardProps> = ({
   }
 
   return (
-    <View className={cardClasses} style={style}>
+    <View style={[defaultCardStyle, style]}>
       {children}
     </View>
   );

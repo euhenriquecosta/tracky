@@ -101,10 +101,32 @@ export const Button: React.FC<ButtonProps> = ({
     disabled && 'text-gray-400',
   ].join(' ');
 
+  const defaultButtonStyle = {
+    borderRadius: 8,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexDirection: 'row' as const,
+    backgroundColor: variant === 'primary' ? '#2563eb' :
+      variant === 'secondary' ? 'transparent' :
+        variant === 'danger' ? '#ef4444' : '#22c55e',
+    borderWidth: variant === 'secondary' ? 1 : 0,
+    borderColor: variant === 'secondary' ? '#2563eb' : 'transparent',
+    paddingHorizontal: size === 'sm' ? 12 : size === 'lg' ? 24 : 16,
+    paddingVertical: size === 'sm' ? 6 : size === 'lg' ? 14 : 10,
+    minHeight: size === 'sm' ? 32 : size === 'lg' ? 52 : 44,
+    opacity: disabled ? 0.5 : 1,
+  };
+
+  const defaultTextStyle = {
+    fontWeight: '600' as const,
+    textAlign: 'center' as const,
+    color: variant === 'secondary' ? '#2563eb' : '#ffffff',
+    fontSize: size === 'sm' ? 14 : size === 'lg' ? 18 : 16,
+  };
+
   return (
     <TouchableOpacity
-      className={buttonClasses}
-      style={style}
+      style={[defaultButtonStyle, style]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
@@ -115,7 +137,7 @@ export const Button: React.FC<ButtonProps> = ({
           size="small"
         />
       ) : (
-        <Text className={textClasses} style={textStyle}>
+        <Text style={[defaultTextStyle, textStyle]}>
           {title}
         </Text>
       )}

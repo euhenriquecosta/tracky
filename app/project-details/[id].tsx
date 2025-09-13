@@ -2,12 +2,12 @@ import React from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   FlatList,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAppContext } from '../../lib/context/app-context';
@@ -18,15 +18,15 @@ import { TimeSession } from '../../lib/types';
 
 export default function ProjectDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { 
-    projects, 
-    timerState, 
-    startTimer, 
-    pauseTimer, 
+  const {
+    projects,
+    timerState,
+    startTimer,
+    pauseTimer,
     stopTimer,
     updateProject,
     deleteProject,
-    getSessionsByProject 
+    getSessionsByProject
   } = useAppContext();
 
   const project = projects.find(p => p.id === id);
@@ -34,10 +34,10 @@ export default function ProjectDetailsScreen() {
 
   if (!project) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
-        <View className="flex-1 justify-center items-center p-5">
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
           <FontAwesome name="exclamation-triangle" size={64} color="#ef4444" />
-          <Text className="text-xl font-semibold text-gray-900 mt-4 mb-5">
+          <Text style={{ fontSize: 20, fontWeight: '600', color: '#111827', marginTop: 16, marginBottom: 20 }}>
             Projeto não encontrado
           </Text>
           <Button
@@ -52,6 +52,7 @@ export default function ProjectDetailsScreen() {
 
   const isCurrentProject = timerState.currentProjectId === project.id;
   const isRunning = timerState.isRunning && isCurrentProject;
+  const isPaused = isCurrentProject && !timerState.isRunning && timerState.elapsedTime > 0;
 
   const handleStartTimer = () => {
     if (timerState.isRunning && !isCurrentProject) {
@@ -60,8 +61,8 @@ export default function ProjectDetailsScreen() {
         'Existe outro projeto com timer ativo. Deseja parar o timer atual e iniciar este?',
         [
           { text: 'Cancelar', style: 'cancel' },
-          { 
-            text: 'Sim', 
+          {
+            text: 'Sim',
             onPress: async () => {
               await stopTimer();
               startTimer(project.id);
@@ -99,8 +100,8 @@ export default function ProjectDetailsScreen() {
       'Tem certeza que deseja excluir este projeto? Esta ação não pode ser desfeita.',
       [
         { text: 'Cancelar', style: 'cancel' },
-        { 
-          text: 'Excluir', 
+        {
+          text: 'Excluir',
           style: 'destructive',
           onPress: async () => {
             await deleteProject(project.id);
@@ -113,22 +114,22 @@ export default function ProjectDetailsScreen() {
 
   const renderSession = ({ item }: { item: TimeSession }) => (
     <Card>
-      <View className="flex-row justify-between items-center mb-2">
-        <Text className="text-base font-medium text-gray-900">
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <Text style={{ fontSize: 16, fontWeight: '500', color: '#111827' }}>
           {formatDate(item.startTime)}
         </Text>
-        <Text className="text-base font-semibold text-primary-600">
+        <Text style={{ fontSize: 16, fontWeight: '600', color: '#2563eb' }}>
           {formatTimeDetailed(item.duration)}
         </Text>
       </View>
       {item.endTime && (
-        <Text className="text-sm text-gray-500">
-          {new Date(item.startTime).toLocaleTimeString('pt-BR', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
-          })} - {new Date(item.endTime).toLocaleTimeString('pt-BR', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
+        <Text style={{ fontSize: 14, color: '#6b7280' }}>
+          {new Date(item.startTime).toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit'
+          })} - {new Date(item.endTime).toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit'
           })}
         </Text>
       )}
@@ -136,95 +137,163 @@ export default function ProjectDetailsScreen() {
   );
 
   const renderEmptyState = () => (
-    <View className="items-center py-10">
+    <View style={{ alignItems: 'center', paddingVertical: 40 }}>
       <FontAwesome name="history" size={48} color="#9ca3af" />
-      <Text className="text-lg font-semibold text-gray-900 mt-4 mb-2">
+      <Text style={{ fontSize: 18, fontWeight: '600', color: '#111827', marginTop: 16, marginBottom: 8 }}>
         Nenhuma sessão ainda
       </Text>
-      <Text className="text-base text-gray-500 text-center">
+      <Text style={{ fontSize: 16, color: '#6b7280', textAlign: 'center' }}>
         Inicie o timer para começar a rastrear o tempo
       </Text>
     </View>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <View className="flex-row justify-between items-center px-5 py-4 bg-white border-b border-gray-200">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        backgroundColor: '#ffffff',
+        borderBottomWidth: 1,
+        borderBottomColor: '#e5e7eb'
+      }}>
         <TouchableOpacity
-          className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: '#f3f4f6',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
           onPress={() => router.back()}
         >
           <FontAwesome name="chevron-left" size={20} color="#2563eb" />
         </TouchableOpacity>
-        <Text className="text-xl font-semibold text-gray-900 flex-1 text-center mx-4" numberOfLines={1}>
+        <Text style={{
+          fontSize: 20,
+          fontWeight: '600',
+          color: '#111827',
+          flex: 1,
+          textAlign: 'center',
+          marginHorizontal: 16
+        }} numberOfLines={1}>
           {project.name}
         </Text>
         <TouchableOpacity
-          className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: '#f3f4f6',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
           onPress={handleEditProject}
         >
           <FontAwesome name="edit" size={20} color="#2563eb" />
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="flex-1 p-5">
+      <ScrollView style={{ flex: 1, padding: 20 }}>
         {/* Informações do Projeto */}
-        <Card className="mb-5">
-          <Text className="text-2xl font-bold text-gray-900 mb-2">
+        <Card style={{ marginBottom: 20 }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#111827', marginBottom: 8 }}>
             {project.name}
           </Text>
           {project.client && (
-            <Text className="text-base text-gray-500 mb-2">
+            <Text style={{ fontSize: 16, color: '#6b7280', marginBottom: 8 }}>
               Cliente: {project.client}
             </Text>
           )}
           {project.description && (
-            <Text className="text-base text-gray-900 leading-6 mb-4">
+            <Text style={{ fontSize: 16, color: '#111827', lineHeight: 24, marginBottom: 16 }}>
               {project.description}
             </Text>
           )}
-          <View className="flex-row justify-between items-center pt-4 border-t border-gray-200">
-            <Text className="text-base text-gray-500">
+          <View style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 16,
+            borderTopWidth: 1,
+            borderTopColor: '#e5e7eb'
+          }}>
+            <Text style={{ fontSize: 16, color: '#6b7280' }}>
               Tempo total:
             </Text>
-            <Text className="text-lg font-semibold text-primary-600">
+            <Text style={{ fontSize: 18, fontWeight: '600', color: '#2563eb' }}>
               {formatTimeDetailed(project.totalTime)}
             </Text>
           </View>
         </Card>
 
         {/* Timer */}
-        <Card className="mb-5 items-center">
-          <View className="items-center mb-6">
-            <Text className="text-5xl font-bold text-gray-900 font-mono">
+        <Card style={{ marginBottom: 20, alignItems: 'center' }}>
+          <View style={{ alignItems: 'center', marginBottom: 24 }}>
+            <Text style={{
+              fontSize: 48,
+              fontWeight: 'bold',
+              color: '#111827',
+              fontFamily: 'monospace'
+            }}>
               {formatTime(isCurrentProject ? timerState.elapsedTime : 0)}
             </Text>
-            <Text className="text-base text-gray-500 mt-2">
-              {isRunning ? 'Em execução' : 'Parado'}
+            <Text style={{
+              fontSize: 16,
+              color: isRunning ? '#16a34a' : isPaused ? '#f59e0b' : '#6b7280',
+              marginTop: 8,
+              fontWeight: '500'
+            }}>
+              {isRunning ? 'Em execução' : isPaused ? 'Pausado' : 'Parado'}
             </Text>
           </View>
 
-          <View className="w-full">
+          <View style={{ width: '100%' }}>
             {!isRunning ? (
-              <Button
-                title="▶️ Iniciar"
-                onPress={handleStartTimer}
-                variant="success"
-                size="lg"
-              />
+              isPaused ? (
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <Button
+                    title="▶️ Retomar"
+                    onPress={handleStartTimer}
+                    variant="success"
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    title="⏹️ Parar"
+                    onPress={handleStopTimer}
+                    variant="secondary"
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              ) : (
+                <Button
+                  title="▶️ Iniciar"
+                  onPress={handleStartTimer}
+                  variant="success"
+                  size="lg"
+                  style={{
+                    backgroundColor: '#22c55e',
+                    paddingVertical: 16
+                  }}
+                />
+              )
             ) : (
-              <View className="flex-row gap-3">
+              <View style={{ flexDirection: 'row', gap: 12 }}>
                 <Button
                   title="⏸️ Pausar"
                   onPress={handlePauseTimer}
                   variant="secondary"
-                  className="flex-1"
+                  style={{ flex: 1 }}
                 />
                 <Button
                   title="⏹️ Finalizar"
                   onPress={handleStopTimer}
                   variant="primary"
-                  className="flex-1"
+                  style={{ flex: 1 }}
                 />
               </View>
             )}
@@ -232,13 +301,13 @@ export default function ProjectDetailsScreen() {
         </Card>
 
         {/* Lista de Sessões */}
-        <View className="mb-10">
-          <Text className="text-xl font-semibold text-gray-900 mb-4">
+        <View style={{ marginBottom: 40 }}>
+          <Text style={{ fontSize: 20, fontWeight: '600', color: '#111827', marginBottom: 16 }}>
             Sessões Anteriores
           </Text>
           {projectSessions.length > 0 ? (
             <FlatList
-              data={projectSessions.sort((a, b) => 
+              data={projectSessions.sort((a, b) =>
                 new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
               )}
               keyExtractor={(item) => item.id}
@@ -252,12 +321,17 @@ export default function ProjectDetailsScreen() {
         </View>
 
         {/* Botão de Excluir */}
-        <View className="mt-5 pt-5 border-t border-gray-200">
+        <View style={{
+          marginTop: 20,
+          paddingTop: 20,
+          borderTopWidth: 1,
+          borderTopColor: '#e5e7eb'
+        }}>
           <Button
             title="Excluir Projeto"
             onPress={handleDeleteProject}
             variant="danger"
-            className="mb-5"
+            style={{ marginBottom: 20 }}
           />
         </View>
       </ScrollView>

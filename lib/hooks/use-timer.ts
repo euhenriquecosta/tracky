@@ -7,6 +7,7 @@ interface UseTimerReturn {
   pauseTimer: () => void;
   stopTimer: () => void;
   updateElapsedTime: () => void;
+  setTimerState: React.Dispatch<React.SetStateAction<TimerState>>;
 }
 
 export const useTimer = (
@@ -56,10 +57,25 @@ export const useTimer = (
       intervalRef.current = null;
     }
 
-    setTimerState(prev => ({
-      ...prev,
-      isRunning: false,
-    }));
+    setTimerState(prev => {
+      // Calcular o tempo final antes de pausar
+      if (prev.isRunning && prev.startTime) {
+        const now = new Date().getTime();
+        const start = new Date(prev.startTime).getTime();
+        const elapsed = now - start;
+        
+        return {
+          ...prev,
+          isRunning: false,
+          elapsedTime: elapsed, // Manter o tempo acumulado
+        };
+      }
+      
+      return {
+        ...prev,
+        isRunning: false,
+      };
+    });
   }, []);
 
   const stopTimer = useCallback(() => {
@@ -95,5 +111,6 @@ export const useTimer = (
     pauseTimer,
     stopTimer,
     updateElapsedTime,
+    setTimerState,
   };
 };

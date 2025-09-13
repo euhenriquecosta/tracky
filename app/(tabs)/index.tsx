@@ -3,10 +3,10 @@ import {
   View,
   Text,
   FlatList,
-  SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import { useAppContext } from '../../lib/context/app-context';
@@ -27,34 +27,52 @@ export default function HomeScreen() {
   };
 
   const renderProject = ({ item }: { item: Project }) => (
-    <Card onPress={() => handleProjectPress(item)}>
-      <View className="flex-row justify-between items-start mb-3">
-        <View className="flex-1">
-          <Text className="text-lg font-semibold text-gray-900 mb-1">
+    <Card onPress={() => handleProjectPress(item)} style={{
+      backgroundColor: '#ffffff',
+      borderRadius: 12,
+      padding: 16,
+      marginVertical: 6,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3.84,
+      elevation: 5,
+    }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 4 }}>
             {item.name}
           </Text>
           {item.client && (
-            <Text className="text-sm text-gray-500">
+            <Text style={{ fontSize: 14, color: '#6b7280' }}>
               {item.client}
             </Text>
           )}
         </View>
-        <View className="items-end">
+        <View style={{ alignItems: 'flex-end' }}>
           {item.isActive && (
-            <View className="w-6 h-6 rounded-full bg-success-100 items-center justify-center mb-1">
+            <View style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: '#dcfce7',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 4
+            }}>
               <FontAwesome name="play" size={12} color="#22c55e" />
             </View>
           )}
           {timerState.currentProjectId === item.id && timerState.isRunning && (
-            <Text className="text-xs text-success-600 font-medium">
+            <Text style={{ fontSize: 12, color: '#16a34a', fontWeight: '500' }}>
               Em execução
             </Text>
           )}
         </View>
       </View>
 
-      <View className="flex-row justify-between items-center">
-        <Text className="text-base font-medium text-primary-600">
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 16, fontWeight: '500', color: '#2563eb' }}>
           Total: {formatTimeDetailed(item.totalTime)}
         </Text>
         <FontAwesome name="chevron-right" size={16} color="#9ca3af" />
@@ -63,12 +81,12 @@ export default function HomeScreen() {
   );
 
   const renderEmptyState = () => (
-    <View className="items-center py-16">
+    <View style={{ alignItems: 'center', paddingVertical: 64 }}>
       <FontAwesome name="clock-o" size={64} color="#9ca3af" />
-      <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
+      <Text style={{ fontSize: 20, fontWeight: '600', color: '#111827', marginTop: 16, marginBottom: 8 }}>
         Nenhum projeto ainda
       </Text>
-      <Text className="text-base text-gray-500 text-center leading-6 px-10">
+      <Text style={{ fontSize: 16, color: '#6b7280', textAlign: 'center', lineHeight: 24, paddingHorizontal: 40 }}>
         Crie seu primeiro projeto para começar a rastrear o tempo
       </Text>
     </View>
@@ -76,10 +94,10 @@ export default function HomeScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
-        <View className="flex-1 justify-center items-center">
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#2563eb" />
-          <Text className="mt-4 text-base text-gray-500">
+          <Text style={{ marginTop: 16, fontSize: 16, color: '#6b7280' }}>
             Carregando projetos...
           </Text>
         </View>
@@ -88,38 +106,81 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <View className="flex-row justify-between items-center px-5 py-4 bg-white border-b border-gray-200">
-        <Text className="text-3xl font-bold text-gray-900">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        backgroundColor: '#ffffff',
+        borderBottomWidth: 1,
+        borderBottomColor: '#e5e7eb'
+      }}>
+        <Text style={{
+          fontSize: 28,
+          fontWeight: 'bold',
+          color: '#111827'
+        }}>
           Meus Projetos
         </Text>
         <TouchableOpacity
-          className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: '#f3f4f6',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
           onPress={handleCreateProject}
         >
           <FontAwesome name="plus" size={20} color="#2563eb" />
         </TouchableOpacity>
       </View>
 
-      <FlatList
-        data={projects}
-        keyExtractor={(item) => item.id}
-        renderItem={renderProject}
-        contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={renderEmptyState}
-      />
+      <View style={{ flex: 1 }}>
+        <FlatList
+          data={projects}
+          keyExtractor={(item) => item.id}
+          renderItem={renderProject}
+          contentContainerStyle={{
+            padding: 20,
+            paddingBottom: projects.length === 0 ? 20 : 100
+          }}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={renderEmptyState}
+          style={{ flex: 1 }}
+        />
 
-      {projects.length === 0 && (
-        <View className="absolute bottom-0 left-0 right-0 p-5 bg-gray-50">
-          <Button
-            title="Criar Primeiro Projeto"
-            onPress={handleCreateProject}
-            variant="primary"
-            size="lg"
-          />
-        </View>
-      )}
+        {projects.length === 0 && (
+          <View style={{
+            padding: 20,
+            backgroundColor: '#f9fafb',
+            borderTopWidth: 1,
+            borderTopColor: '#e5e7eb'
+          }}>
+            <Button
+              title="Criar Primeiro Projeto"
+              onPress={handleCreateProject}
+              variant="primary"
+              size="lg"
+              style={{
+                backgroundColor: '#2563eb',
+                borderRadius: 8,
+                paddingVertical: 16,
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              textStyle={{
+                color: '#ffffff',
+                fontSize: 18,
+                fontWeight: '600'
+              }}
+            />
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 }

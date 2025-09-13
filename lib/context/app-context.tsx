@@ -14,23 +14,23 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [sessions, setSessions] = useState<TimeSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
-  const { timerState, startTimer: startTimerHook, pauseTimer: pauseTimerHook, stopTimer: stopTimerHook } = useTimer();
+
+  const { timerState, startTimer: startTimerHook, pauseTimer: pauseTimerHook, stopTimer: stopTimerHook, setTimerState } = useTimer();
 
   // Inicializar dados do storage
   const initializeData = React.useCallback(async () => {
     try {
       setIsLoading(true);
-      
+
       const [storedProjects, storedSessions, storedTimerState] = await Promise.all([
         StorageService.getProjects(),
         StorageService.getSessions(),
         StorageService.getTimerState(),
       ]);
-      
+
       setProjects(storedProjects);
       setSessions(storedSessions);
-      
+
       // Se havia um timer rodando, restaurar o estado
       if (storedTimerState && storedTimerState.isRunning && storedTimerState.currentProjectId) {
         startTimerHook(storedTimerState.currentProjectId);
@@ -76,7 +76,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         ? { ...project, ...updates, updatedAt: getCurrentTimestamp() }
         : project
     );
-    
+
     setProjects(updatedProjects);
     await StorageService.saveProjects(updatedProjects);
   };
@@ -84,10 +84,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const deleteProject = async (id: string) => {
     const updatedProjects = projects.filter(project => project.id !== id);
     const updatedSessions = sessions.filter(session => session.projectId !== id);
-    
+
     setProjects(updatedProjects);
     setSessions(updatedSessions);
-    
+
     await Promise.all([
       StorageService.saveProjects(updatedProjects),
       StorageService.saveSessions(updatedSessions),
@@ -121,15 +121,31 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
   // Funções do timer
   const startTimer = (projectId: string) => {
-    startTimerHook(projectId);
-    
+    // Se o timer está pausado no mesmo projeto, retomar
+    if (timerState.currentProjectId === projectId && !timerState.isRunning && timerState.elapsedTime > 0) {
+      // Retomar timer pausado - ajustar startTime para manter elapsedTime correto
+      const now = new Date().getTime();
+      const adjustedStartTime = new Date(now - timerState.elapsedTime).toISOString();
+
+      startTimerHook(projectId);
+
+      // Atualizar o startTime no estado para manter a continuidade
+      setTimerState(prev => ({
+        ...prev,
+        startTime: adjustedStartTime,
+      }));
+    } else {
+      // Iniciar novo timer
+      startTimerHook(projectId);
+    }
+
     // Marcar projeto como ativo
     updateProject(projectId, { isActive: true }).catch(console.error);
   };
 
   const pauseTimer = () => {
     pauseTimerHook();
-    
+
     // Desmarcar todos os projetos como ativos
     projects.forEach(project => {
       if (project.isActive) {
