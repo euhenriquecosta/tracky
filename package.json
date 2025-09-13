@@ -7,9 +7,15 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "npm run type-check && npm run lint && npm run build-check",
+    "type-check": "tsc --noEmit",
+    "lint": "expo lint",
+    "build-check": "expo export --platform android --dev --clear",
+    "doctor": "npx expo-doctor"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~6.1.2",
     "@expo/vector-icons": "^15.0.2",
     "@hookform/resolvers": "^5.2.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
